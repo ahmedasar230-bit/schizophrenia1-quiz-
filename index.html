@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Schizophrenia Comprehensive Quiz</title>
+<style>
+    body { font-family: Arial, sans-serif; background: #0d1b2a; color: #fff; text-align: center; }
+    .quiz-container { max-width: 600px; margin: auto; background: #1b263b; padding: 20px; border-radius: 10px; }
+    h1 { color: #e0e1dd; }
+    .progress-bar { width: 100%; background: #415a77; height: 20px; border-radius: 10px; margin-bottom: 15px; }
+    .progress { height: 100%; background: #e63946; width: 0%; border-radius: 10px; }
+    .question { font-size: 18px; margin-bottom: 15px; }
+    .options { list-style: none; padding: 0; }
+    .options li { background: #415a77; margin: 8px 0; padding: 10px; border-radius: 5px; cursor: pointer; }
+    .options li:hover { background: #778da9; }
+    #submit-btn, #next-btn, #show-answers-btn { margin-top: 20px; padding: 10px 20px; background: #e63946; color: #fff; border: none; border-radius: 5px; cursor: pointer; }
+    #submit-btn:hover, #next-btn:hover, #show-answers-btn:hover { background: #d62828; }
+    #feedback { font-size: 18px; margin-top: 10px; }
+    #result { font-size: 20px; margin-top: 20px; }
+    #answers-list { text-align: left; margin-top: 20px; background: #415a77; padding: 15px; border-radius: 10px; }
+    #answers-list h2 { color: #e0e1dd; }
+    #answers-list p { margin: 5px 0; }
+</style>
+</head>
+<body>
+<div class="quiz-container">
+    <h1>Schizophrenia Comprehensive Quiz</h1>
+    <div class="progress-bar"><div class="progress" id="progress"></div></div>
+    <div id="quiz">
+        <div class="question" id="question"></div>
+        <ul class="options" id="options"></ul>
+        <button id="submit-btn">Submit</button>
+        <button id="next-btn" style="display:none;">Next</button>
+        <div id="feedback"></div>
+    </div>
+    <div id="result"></div>
+    <button id="show-answers-btn" style="display:none;">Show Answers</button>
+    <div id="answers-list" style="display:none;"></div>
+</div>
+
+<script>
+// ✅ جميع الأسئلة مع الإجابة الصحيحة (قبل الترتيب)
+const quizData = [
+    { question: "1. Which mental illness is considered the most disabling for the individual?", options: ["General Anxiety Disorder", "Schizophrenia", "Specific Phobias", "Panic Disorder"], answer: 1 },
+    { question: "2. Schizophrenia belongs to a group of disorders known as:", options: ["Personality disorders", "Psychotic disorders", "Eating disorders", "Mood disorders"], answer: 1 },
+    { question: "3. What percentage of the global population is estimated to develop Schizophrenia during their lifetime?", options: ["0.5%", "1%", "5%", "10%"], answer: 1 },
+    { question: "4. Schizophrenia is typically diagnosed between the ages of:", options: ["5 to 12 years", "15 to 35 years", "40 to 60 years", "65 to 80 years"], answer: 1 },
+    { question: "5. Which of the following is categorized as a 'Positive Symptom' of Schizophrenia?", options: ["Alogia", "Anhedonia", "Hallucinations", "Social isolation"], answer: 2 },
+    { question: "6. For a formal diagnosis of Schizophrenia, signs of the disturbance must persist for at least:", options: ["One month", "Three months", "Six months", "One year"], answer: 2 },
+    { question: "7. The phase of Schizophrenia characterized by subtle behavioral changes like social withdrawal and neglect of hygiene is:", options: ["Active phase", "Residual phase", "Prodromal phase", "Acute phase"], answer: 2 },
+    { question: "8. Which phase is marked by the clear presence of both positive and negative symptoms?", options: ["Prodromal phase", "Active phase", "Initial phase", "Premorbid phase"], answer: 1 },
+    { question: "9. False sensory perceptions that are not associated with any real external stimuli are called:", options: ["Delusions", "Hallucinations", "Illusions", "Obsessions"], answer: 1 },
+    { question: "10. What is the most common type of hallucination experienced by patients with Schizophrenia?", options: ["Visual", "Tactile", "Auditory", "Gustatory"], answer: 2 },
+    { question: "11. A patient hearing multiple voices talking to each other is experiencing:", options: ["Visual hallucinations", "Auditory hallucinations", "Olfactory hallucinations", "Somatic delusions"], answer: 1 },
+    { question: "12. A patient tasting a 'metallic flavor' in their food without a physical cause is experiencing:", options: ["Olfactory hallucination", "Gustatory hallucination", "Tactile hallucination", "Somatic delusion"], answer: 1 },
+    { question: "13. Feeling as if insects are crawling on the skin (when none are present) is a:", options: ["Visual hallucination", "Tactile hallucination", "Gustatory hallucination", "Auditory hallucination"], answer: 1 },
+    { question: "14. False fixed personal beliefs that are inconsistent with a person's intelligence or culture are:", options: ["Hallucinations", "Delusions", "Neologisms", "Phobias"], answer: 1 },
+    { question: "15. A patient who believes the CIA is spying on them and following their every move has:", options: ["Delusions of grandeur", "Delusions of persecution", "Somatic delusions", "Nihilistic delusions"], answer: 1 },
+    { question: "16. 'Paranoia' in Schizophrenia is often associated with which type of delusion?", options: ["Grandeur", "Persecution", "Religiosity", "Control"], answer: 1 },
+    { question: "17. Believing that you possess special divine powers or that you are a famous historical figure is a:", options: ["Delusion of persecution", "Delusion of grandeur", "Somatic delusion", "Nihilistic delusion"], answer: 1 },
+    { question: "18. 'Ideas of Reference' refers to the belief that:", options: ["Others are trying to kill you", "Events or people's actions refer specifically to the patient", "One's body is rotting", "One has special wealth"], answer: 1 },
+    { question: "19. A patient believing the world is ending and that they are already dead has:", options: ["Religious delusions", "Nihilistic delusions", "Somatic delusions", "Delusions of influence"], answer: 1 },
+    { question: "20. Believing that your own thoughts are being 'broadcasted' to others via television or radio is:", options: ["Thought insertion", "Thought broadcasting", "Thought withdrawal", "Magical thinking"], answer: 1 },
+    { question: "21. 'Thought Insertion' is the belief that:", options: ["Others can hear your thoughts", "Others are putting thoughts into your mind", "The devil is taking your thoughts away", "Your thoughts control the weather"], answer: 1 },
+    { question: "22. When a patient shifts from one unrelated topic to another during conversation without realizing it, it is called:", options: ["Concrete thinking", "Loose associations", "Circumstantiality", "Tangentiality"], answer: 1 },
+    { question: "23. 'Concrete thinking' in Schizophrenia means the patient is unable to:", options: ["Speak at all", "Engage in abstract or conceptual thinking", "Remember their name", "Repeat words"], answer: 1 },
+    { question: "24. A patient who adds many tedious and unnecessary details before finally getting to the point is showing:", options: ["Tangentiality", "Circumstantiality", "Neologisms", "Mutism"], answer: 1 },
+    { question: "25. 'Word Salad' is defined as:", options: ["Repeating words heard from others", "A random jumble of words with no logical connection", "Inventing new words", "Speaking in rhymes"], answer: 1 },
+    { question: "26. A patient says 'I want to kleepvitch the room.' This invention of a meaningless word is a:", options: ["Clang association", "Neologism", "Echolalia", "Perseveration"], answer: 1 },
+    { question: "27. Repeating words or phrases spoken by someone else is called:", options: ["Echopraxia", "Echolalia", "Mutism", "Word salad"], answer: 1 },
+    { question: "28. 'Clang associations' involve speech that is based on:", options: ["Logic", "Rhyming or sounding alike", "Silence", "Invented words"], answer: 1 },
+    { question: "29. If a patient repeats the same word or idea in response to different questions, they are showing:", options: ["Echolalia", "Perseveration", "Tangentiality", "Autism"], answer: 1 },
+    { question: "30. 'Waxy Flexibility' describes a state where the patient:", options: ["Moves constantly and cannot stop", "Allows limbs to be placed in positions that are then maintained", "Imitates the movements of others", "Cannot feel pain"], answer: 1 },
+    { question: "31. Imitating the movements made by others is known as:", options: ["Echolalia", "Echopraxia", "Pacing", "Posturing"], answer: 1 },
+    { question: "32. The 'Negative Symptom' characterized by a severe lack of emotional tone or feelings is:", options: ["Inappropriate affect", "Flat/Bland affect", "Apathy", "Ambivalence"], answer: 1 },
+    { question: "33. 'Anhedonia' refers to the patient's inability to:", options: ["Speak clearly", "Experience pleasure", "Move their limbs", "Remember the past"], answer: 1 },
+    { question: "34. 'Avolition' or 'Anergy' in Schizophrenia describes:", options: ["Excessive energy", "Lack of motivation and energy to initiate activity", "Talking too much", "Hearing voices"], answer: 1 },
+    { question: "35. When a patient focuses on a fantasy inner world while excluding the external world, it is called:", options: ["Alogia", "Autism", "Ambivalence", "Regression"], answer: 1 }
+];
+
+let currentQuestion = 0;
+let score = 0;
+let selectedIndex = null;
+let shuffledOptions = [];
+let correctIndexAfterShuffle = null;
+
+const questionEl = document.getElementById("question");
+const optionsEl = document.getElementById("options");
+const submitBtn = document.getElementById("submit-btn");
+const nextBtn = document.getElementById("next-btn");
+const feedbackEl = document.getElementById("feedback");
+const resultEl = document.getElementById("result");
+const progressEl = document.getElementById("progress");
+const showAnswersBtn = document.getElementById("show-answers-btn");
+const answersListEl = document.getElementById("answers-list");
+
+// Shuffle function
+function shuffleArray(array) {
+    return array.map(value => ({ value, sort: Math.random() }))
+                .sort((a, b) => a.sort - b.sort)
+                .map(({ value }) => value);
+}
+
+function loadQuestion() {
+    const q = quizData[currentQuestion];
+    questionEl.textContent = q.question;
+    optionsEl.innerHTML = "";
+    feedbackEl.textContent = "";
+    selectedIndex = null;
+
+    // Shuffle options and find new correct index
+    const originalOptions = q.options.map((opt, i) => ({ text: opt, isCorrect: i === q.answer }));
+    const shuffled = shuffleArray(originalOptions);
+    shuffledOptions = shuffled.map(item => item.text);
+    correctIndexAfterShuffle = shuffled.findIndex(item => item.isCorrect);
+
+    shuffledOptions.forEach((opt, index) => {
+        const li = document.createElement("li");
+        li.textContent = opt;
+        li.onclick = () => {
+            selectedIndex = index;
+            document.querySelectorAll(".options li").forEach(li => li.style.background = "#415a77");
+            li.style.background = "#e63946";
+        };
+        optionsEl.appendChild(li);
+    });
+
+    updateProgress();
+}
+
+function updateProgress() {
+    const percent = ((currentQuestion) / quizData.length) * 100;
+    progressEl.style.width = percent + "%";
+}
+
+submitBtn.onclick = () => {
+    if (selectedIndex === null) {
+        feedbackEl.textContent = "Please select an answer!";
+        return;
+    }
+    if (selectedIndex === correctIndexAfterShuffle) {
+        score++;
+        feedbackEl.textContent = "✅ Correct!";
+        feedbackEl.style.color = "#4CAF50";
+    } else {
+        feedbackEl.textContent = `❌ Wrong! Correct answer: ${shuffledOptions[correctIndexAfterShuffle]}`;
+        feedbackEl.style.color = "#FF0000";
+    }
+    submitBtn.style.display = "none";
+    nextBtn.style.display = "inline-block";
+};
+
+nextBtn.onclick = () => {
+    currentQuestion++;
+    if (currentQuestion < quizData.length) {
+        loadQuestion();
+        submitBtn.style.display = "inline-block";
+        nextBtn.style.display = "none";
+    } else {
+        showResult();
+    }
+};
+
+function showResult() {
+    document.getElementById("quiz").style.display = "none";
+    resultEl.textContent = `Quiz Completed! Your Score: ${score}/${quizData.length}`;
+    showAnswersBtn.style.display = "inline-block";
+}
+
+showAnswersBtn.onclick = () => {
+    answersListEl.style.display = "block";
+    answersListEl.innerHTML = "<h2>Correct Answers:</h2>";
+    quizData.forEach((q, i) => {
+        answersListEl.innerHTML += `<p><strong>Q${i+1}:</strong> ${q.question}<br>✅ Correct Answer: ${q.options[q.answer]}</p>`;
+    });
+};
+
+loadQuestion();
+</script>
+</body>
+</html>
